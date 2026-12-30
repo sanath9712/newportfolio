@@ -15,10 +15,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1a3fe0" },
-    { media: "(prefers-color-scheme: dark)", color: "#05081a" },
-  ],
+  themeColor: "#1a3fe0",
 };
 
 const person = {
@@ -31,8 +28,9 @@ const person = {
   sameAs: [links.github, links.linkedin],
 };
 
-// Applies a saved light/dark choice before first paint, so the page never flashes.
-const themeScript = `try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}`;
+// Everyone starts in light mode. If a visitor has switched to dark before, this brings it
+// back before first paint, so the page never flashes.
+const themeScript = `try{if(localStorage.getItem("site-theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

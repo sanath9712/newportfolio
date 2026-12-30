@@ -3,12 +3,9 @@
 export default function ThemeToggle() {
   function toggle(event: React.MouseEvent<HTMLButtonElement>) {
     const root = document.documentElement;
-    const dark = root.dataset.theme
-      ? root.dataset.theme === "dark"
-      : matchMedia("(prefers-color-scheme: dark)").matches;
-    const next = dark ? "light" : "dark";
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
     try {
-      localStorage.setItem("theme", next);
+      localStorage.setItem("site-theme", next);
     } catch {}
 
     const apply = () => {
