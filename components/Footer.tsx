@@ -31,7 +31,7 @@ export default function Footer() {
     <footer id="contact">
       <Silk />
       <div className="wrap">
-        <h2>Let’s talk</h2>
+        <h2>Contact</h2>
         <ul className="contacts">
           {items.map((item) => (
             <li key={item.label}>
