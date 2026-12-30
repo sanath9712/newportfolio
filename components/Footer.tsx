@@ -29,7 +29,7 @@ export default function Footer() {
 
   return (
     <footer id="contact">
-      <Silk />
+      <Silk quiet />
       <div className="wrap">
         <h2>Contact</h2>
         <ul className="contacts">

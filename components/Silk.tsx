@@ -9,7 +9,7 @@ import { useEffect, useRef } from "react";
 const vertex = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 const fragment = `
 precision highp float;
-uniform vec2 size;uniform float t;uniform vec2 mouse;
+uniform vec2 size;uniform float t;uniform vec2 mouse;uniform float quiet,wide;
 float fold(vec2 p){
   p+=.55*vec2(sin(p.y*1.3+t*.21),cos(p.x*1.1-t*.17));
   p+=.34*vec2(sin(p.y*2.3-t*.16+1.7),cos(p.x*1.9+t*.19+.6));
@@ -28,17 +28,21 @@ void main(){
   float rim=pow(1.-n.z,2.2);
   vec3 deep=vec3(.02,.06,.36),blue=vec3(.09,.24,.9),pale=vec3(.64,.74,1.),coral=vec3(1.,.4,.27);
   vec3 c=mix(deep,blue,smoothstep(.05,.8,light));
-  c=mix(c,pale,smoothstep(.72,1.05,light)*.55);
+  // The footer has words almost everywhere, so its bright patches are softened there.
+  // On wide screens they keep their full glow in the empty corner beside the heading.
+  float corner=wide*smoothstep(.44,.56,uv.x)*smoothstep(.5,.64,uv.y);
+  float glow=1.-quiet*(1.-corner)*.96;
+  c=mix(c,pale,smoothstep(.72,1.05,light)*.55*glow);
   float side=smoothstep(.25,.95,uv.x*.75+uv.y*.35);
-  c=mix(c,coral,rim*side*smoothstep(-.1,.7,h)*1.25);
-  c+=sheen*vec3(.8,.87,1.)*.5*(.3+.7*side);
+  c=mix(c,coral,rim*side*smoothstep(-.1,.7,h)*1.25*(.4+.6*glow));
+  c+=sheen*vec3(.8,.87,1.)*.5*(.3+.7*side)*glow;
   float calm=1.-smoothstep(.0,.75,length((uv-vec2(.12,.1))*vec2(.8,1.05)));
   c=mix(c,vec3(.04,.12,.6),calm*.72);
   c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/160.;
   gl_FragColor=vec4(c,1.);
 }`;
 
-export default function Silk() {
+export default function Silk({ quiet = false }: { quiet?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -64,7 +68,8 @@ export default function Silk() {
     gl.enableVertexAttribArray(corner);
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
     const u = (name: string) => gl.getUniformLocation(program, name);
-    const [size, time, mouse] = [u("size"), u("t"), u("mouse")];
+    const [size, time, mouse, wide] = [u("size"), u("t"), u("mouse"), u("wide")];
+    gl.uniform1f(u("quiet"), quiet ? 1 : 0);
 
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -96,6 +101,7 @@ export default function Silk() {
       canvas.width = canvas.clientWidth * scale;
       canvas.height = canvas.clientHeight * scale;
       gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(wide, canvas.clientWidth > 860 ? 1 : 0);
       start();
     });
     resize.observe(canvas);
@@ -118,7 +124,7 @@ export default function Silk() {
       removeEventListener("pointermove", move);
       still.removeEventListener("change", start);
     };
-  }, []);
+  }, [quiet]);
 
   return <canvas ref={ref} className="silk" aria-hidden="true" />;
 }
