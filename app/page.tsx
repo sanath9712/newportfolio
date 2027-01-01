@@ -105,7 +105,7 @@ export default function Home() {
         </section>
       </main>
 
-      <Footer />
+      <Footer builtIn={new Date().getFullYear()} />
     </>
   );
 }

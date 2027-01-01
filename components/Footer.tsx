@@ -22,9 +22,9 @@ const items = [
   { icon: icons.resume, label: "Résumé", detail: "PDF", href: links.resume },
 ];
 
-export default function Footer() {
-  // The page is built ahead of time, so the visitor's browser keeps the year right.
-  const [year, setYear] = useState(() => new Date().getFullYear());
+export default function Footer({ builtIn }: { builtIn: number }) {
+  // Start with the year the page was built in, then switch to the visitor's current year.
+  const [year, setYear] = useState(builtIn);
   useEffect(() => setYear(new Date().getFullYear()), []);
 
   return (
@@ -47,7 +47,7 @@ export default function Footer() {
           ))}
         </ul>
         <div className="closing">
-          <p suppressHydrationWarning>© {year} Sanath Bhimsen. All rights reserved.</p>
+          <p>© {year} Sanath Bhimsen. All rights reserved.</p>
           <p>Thank you for visiting my portfolio!</p>
           <a href="#top">Back to top</a>
         </div>
